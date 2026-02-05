@@ -1,0 +1,29 @@
+# FastAPI Backend Requirements
+# Plant Disease Classifier API
+
+# Web Framework
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+python-multipart==0.0.20  # Required for file uploads
+
+# Deep Learning & Image Processing
+tensorflow==2.20.0
+Pillow==11.0.0
+numpy==2.2.1
+
+# Machine Learning (for crop recommendation)
+lightgbm==4.5.0
+scikit-learn==1.6.1
+joblib==1.4.2
+pandas
+
+# API & Data Validation
+pydantic==2.10.4
+pydantic-settings==2.7.0
+
+# HTTP Client (for testing)
+requests==2.32.3
+
+# Optional: For better performance
+# python-jose[cryptography]  # If you add authentication later
+# aiofiles  # For async file operations

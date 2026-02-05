@@ -1,3 +1,5 @@
+import { useNavigation } from "@react-navigation/native";
+import { router } from "expo-router";
 import {
     Dimensions,
     Image,
@@ -7,12 +9,15 @@ import {
     TouchableOpacity,
     View,
 } from "react-native";
-import { BarChart } from "react-native-chart-kit";
 import Icon from "react-native-vector-icons/MaterialCommunityIcons";
+
+ const BAR_MAX_HEIGHT = 100;
 
 const screenWidth = Dimensions.get("window").width;
 
 const Dashboard = () => {
+  const navigation = useNavigation(); // Add navigation hook
+
   return (
     <View style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false}>
@@ -21,13 +26,13 @@ const Dashboard = () => {
           <View style={styles.profileRow}>
             <View style={styles.avatarContainer}>
               <Image
-                source={{ uri: "https://i.pravatar.cc/100" }}
+                source={{ uri: "https://imgs.search.brave.com/RqMfuFkyt7o0X-jM21-NqaLpoS1gnEs0ttd_kEMcVWw/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9zdGF0/aWMudmVjdGVlenku/Y29tL3N5c3RlbS9y/ZXNvdXJjZXMvdGh1/bWJuYWlscy8wNTMv/NzM1LzI0MC9zbWFs/bC9zZW5pb3ItaW5k/aWFuLWZhcm1lci13/b3JraW5nLXdpdGgt/YS10cmFjdG9yLWlu/LWFuLWFncmljdWx0/dXJhbC1maWVsZC1k/ZW1vbnN0cmF0aW5n/LXRyYWRpdGlvbmFs/LWZhcm1pbmctdGVj/aG5pcXVlcy1waG90/by5qcGVn" }}
                 style={styles.avatar}
               />
             </View>
             <View>
               <Text style={styles.welcome}>WELCOME BACK</Text>
-              <Text style={styles.name}>Farmer Vivel</Text>
+              <Text style={styles.name}>Farmer Vivek</Text>
             </View>
           </View>
           <TouchableOpacity style={styles.notificationButton}>
@@ -57,6 +62,48 @@ const Dashboard = () => {
           </View>
         </View>
 
+        
+        {/* Soil Moisture Trends */}
+
+<Text style={styles.sectionTitle}>Soil Moisture Trends</Text>
+
+<View style={styles.moistureCard}>
+  <View style={styles.barRow}>
+    {[
+      { day: "M", value: 40 },
+      { day: "T", value: 55 },
+      { day: "W", value: 50 },
+      { day: "T", value: 70, active: true },
+      { day: "F", value: 60 },
+      { day: "S", value: 52 },
+      { day: "S", value: 48 },
+    ].map((item, index) => (
+      <View key={index} style={styles.barItem}>
+        <View style={styles.barTrack}>
+          <View
+            style={[
+              styles.bar,
+              {
+                height: (item.value / 100) * BAR_MAX_HEIGHT,
+                backgroundColor: item.active ? "#00C853" : "#C8F0D2",
+              },
+            ]}
+          />
+        </View>
+        <Text style={styles.barLabel}>{item.day}</Text>
+      </View>
+    ))}
+  </View>
+
+  <View style={styles.moistureFooter}>
+    <Text style={styles.moistureAvg}>Avg Moisture: 62%</Text>
+    <View style={styles.optimalRow}>
+      <View style={styles.optimalDot} />
+      <Text style={styles.optimalText}>Optimal Range</Text>
+    </View>
+  </View>
+</View>
+
         {/* Current Crops */}
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Current Crops</Text>
@@ -71,21 +118,23 @@ const Dashboard = () => {
           style={styles.cropScrollView}
           contentContainerStyle={styles.cropScrollContent}
         >
+          {/* Corn Field Card */}
           <View style={styles.cropCard}>
             <Image
               source={{
-                uri: "https://images.unsplash.com/photo-1605000797499-95a51c5269ae",
+                uri: "https://imgs.search.brave.com/D6fth1arMwozREPfyShYw8Co9i2YXjJVjucjFocd6gQ/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9tZWRp/YS5nZXR0eWltYWdl/cy5jb20vaWQvNTIw/NjkzNzA4L3Bob3Rv/L21vbnNvb24tYW5k/LXBhZGR5LXJpY2Ut/ZmllbGRzLWluLWNo/ZXF1ZXJlZC1wYXR0/ZXJuLXJhaWdhZGgt/ZGlzdHJpY3QtbWFo/YXJhc2h0cmEtaW5k/aWEuanBnP3M9NjEy/eDYxMiZ3PTAmaz0y/MCZjPUJKSlhCNVRj/RVhfMFQ4dk1CclpO/a0NVdENqQS10dE9W/UlZRakJjNGtkbEU9",
               }}
               style={styles.cropImage}
             />
+            <View style={styles.cropGradient} />
             <View style={styles.cropBadge}>
               <Text style={styles.cropBadgeText}>Vegetative</Text>
             </View>
             <View style={styles.cropInfo}>
               <View style={styles.cropHeader}>
-                <Text style={styles.cropName}>Corn Field A</Text>
-                <TouchableOpacity>
-                  <Icon name="dots-vertical" size={20} color="#999" />
+                <Text style={styles.cropName}>Rice Field A</Text>
+                <TouchableOpacity style={styles.menuButton}>
+                  <Icon name="dots-vertical" size={20} color="#666" />
                 </TouchableOpacity>
               </View>
               <View style={styles.cropDetail}>
@@ -104,73 +153,103 @@ const Dashboard = () => {
             </View>
           </View>
 
+          {/* Tomato Field Card */}
           <View style={styles.cropCard}>
             <Image
               source={{
-                uri: "https://images.unsplash.com/photo-1592841200221-a6898f307baa",
+                uri: "https://imgs.search.brave.com/yIJlUrdbxDaWHhvbprajrR4pX08RkDbstLQqSb_6Z1Q/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9tZWRp/YS5pc3RvY2twaG90/by5jb20vaWQvMjE2/Njg5OTM5OC9waG90/by9maWVsZC1vZi1z/dWdhcmNhbmUtaXMt/c2hvd24td2l0aC1h/LWJsdWUtc2t5LWlu/LXRoZS1iYWNrZ3Jv/dW5kLmpwZz9zPTYx/Mng2MTImdz0wJms9/MjAmYz1PSnhodnln/WEk1NFR6ODF4dmNm/eVZnMGx2VVdfb0Vf/WEExQnBVU0FmanE4/PQ",
               }}
               style={styles.cropImage}
             />
+            <View style={styles.cropGradient} />
             <View style={styles.cropBadge}>
-              <Text style={styles.cropBadgeText}>Vegetative</Text>
+              <Text style={styles.cropBadgeText}>Flowering</Text>
             </View>
             <View style={styles.cropInfo}>
               <View style={styles.cropHeader}>
-                <Text style={styles.cropName}>Tomato Field B</Text>
-                <TouchableOpacity>
-                  <Icon name="dots-vertical" size={20} color="#999" />
+                <Text style={styles.cropName}>Sugarcane Field</Text>
+                <TouchableOpacity style={styles.menuButton}>
+                  <Icon name="dots-vertical" size={20} color="#666" />
                 </TouchableOpacity>
               </View>
               <View style={styles.cropDetail}>
                 <Icon name="calendar-blank" size={14} color="#999" />
-                <Text style={styles.cropMeta}>Planted 3 weeks ago</Text>
+                <Text style={styles.cropMeta}>Planted 6 weeks ago</Text>
               </View>
-              <View style={styles.wateringRow}>
+              <View style={[styles.wateringRow, styles.wateringRowDone]}>
                 <View style={styles.wateringInfo}>
                   <Icon name="check-circle" size={16} color="#00C853" />
-                  <Text style={styles.wateringTextDone}>Watered</Text>
+                  <Text style={styles.wateringTextDone}>Watered today</Text>
+                </View>
+              </View>
+            </View>
+          </View>
+
+          {/* Wheat Field Card */}
+          <View style={styles.cropCard}>
+            <Image
+              source={{
+                uri: "https://images.openai.com/static-rsc-3/Zb9N-X3ESj7ucAjhGutiOkwc-RLpcjsIjKNJF3ekg3S4BThrM8l9tirRLWH5nI0TR5yycbLIpgBSL68s6_JiKUeDb14LcsR0kh37HQwlV3k?purpose=inline",
+              }}
+              style={styles.cropImage}
+            />
+            <View style={styles.cropGradient} />
+            <View style={styles.cropBadge}>
+              <Text style={styles.cropBadgeText}>Maturing</Text>
+            </View>
+            <View style={styles.cropInfo}>
+              <View style={styles.cropHeader}>
+                <Text style={styles.cropName}>Wheat Field</Text>
+                <TouchableOpacity style={styles.menuButton}>
+                  <Icon name="dots-vertical" size={20} color="#666" />
+                </TouchableOpacity>
+              </View>
+              <View style={styles.cropDetail}>
+                <Icon name="calendar-blank" size={14} color="#999" />
+                <Text style={styles.cropMeta}>Planted 10 weeks ago</Text>
+              </View>
+              <View style={[styles.wateringRow, styles.wateringRowScheduled]}>
+                <View style={styles.wateringInfo}>
+                  <Icon name="clock-outline" size={16} color="#FF9800" />
+                  <Text style={styles.wateringTextScheduled}>Tomorrow 6 AM</Text>
+                </View>
+              </View>
+            </View>
+          </View>
+       
+
+        {/* Wheat Field Card */}
+          <View style={styles.cropCard}>
+            <Image
+              source={{
+                uri: "https://kj1bcdn.b-cdn.net/media/41980/toor-dal.jpg",
+              }}
+              style={styles.cropImage}
+            />
+            <View style={styles.cropGradient} />
+            <View style={styles.cropBadge}>
+              <Text style={styles.cropBadgeText}>Maturing</Text>
+            </View>
+            <View style={styles.cropInfo}>
+              <View style={styles.cropHeader}>
+                <Text style={styles.cropName}>Tur Field</Text>
+                <TouchableOpacity style={styles.menuButton}>
+                  <Icon name="dots-vertical" size={20} color="#666" />
+                </TouchableOpacity>
+              </View>
+              <View style={styles.cropDetail}>
+                <Icon name="calendar-blank" size={14} color="#999" />
+                <Text style={styles.cropMeta}>Planted 10 weeks ago</Text>
+              </View>
+              <View style={[styles.wateringRow, styles.wateringRowScheduled]}>
+                <View style={styles.wateringInfo}>
+                  <Icon name="clock-outline" size={16} color="#FF9800" />
+                  <Text style={styles.wateringTextScheduled}>Tomorrow 6 AM</Text>
                 </View>
               </View>
             </View>
           </View>
         </ScrollView>
-
-        {/* Soil Moisture Trends */}
-        <Text style={styles.sectionTitle}>Soil Moisture Trends</Text>
-        <View style={styles.graphCard}>
-          <BarChart
-            data={{
-              labels: ["M", "T", "W", "T", "F", "S", "S"],
-              datasets: [{ data: [55, 60, 58, 62, 64, 61, 59] }],
-            }}
-            width={screenWidth - 64}
-            height={200}
-            chartConfig={{
-              backgroundGradientFrom: "#fff",
-              backgroundGradientTo: "#fff",
-              decimalPlaces: 0,
-              fillShadowGradient: "#00C853",
-              fillShadowGradientOpacity: 0.3,
-              color: () => "#00C853",
-              barPercentage: 0.7,
-              propsForLabels: {
-                fontSize: 12,
-                fontWeight: "500",
-              },
-            }}
-            withInnerLines={false}
-            fromZero
-            style={{ marginLeft: -16 }}
-          />
-
-          <View style={styles.graphFooter}>
-            <Text style={styles.graphText}>Avg Moisture: <Text style={styles.graphValue}>62%</Text></Text>
-            <View style={styles.legend}>
-              <View style={styles.dot} />
-              <Text style={styles.legendText}>Optimal Range</Text>
-            </View>
-          </View>
-        </View>
 
         {/* Recommendations */}
         <Text style={styles.sectionTitle}>Recommendations</Text>
@@ -182,7 +261,7 @@ const Dashboard = () => {
           <View style={styles.alertText}>
             <Text style={styles.alertTitle}>Pest Alert: Aphids</Text>
             <Text style={styles.alertDesc}>
-              High risk of aphids in the tomato patch due to humidity. Consider organic neem oil spray.
+              High risk of aphids in the wheat patch due to humidity. Consider organic neem oil spray.
             </Text>
           </View>
           <Icon name="chevron-right" size={20} color="#ccc" />
@@ -196,6 +275,19 @@ const Dashboard = () => {
             <Text style={styles.alertTitle}>Heat Wave Expected</Text>
             <Text style={styles.alertDesc}>
               Temperatures rising to 32°C on Friday. Schedule extra irrigation for leafy greens.
+            </Text>
+          </View>
+          <Icon name="chevron-right" size={20} color="#ccc" />
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.alertCard}>
+          <View style={[styles.alertIcon, styles.fertilizerAlert]}>
+            <Icon name="flask" size={24} color="#9C27B0" />
+          </View>
+          <View style={styles.alertText}>
+            <Text style={styles.alertTitle}>Fertilizer Reminder</Text>
+            <Text style={styles.alertDesc}>
+              Rice Field A ready for nitrogen boost. Apply 40kg NPK 12-6-8 this week.
             </Text>
           </View>
           <Icon name="chevron-right" size={20} color="#ccc" />
@@ -216,7 +308,10 @@ const Dashboard = () => {
           <Text style={styles.navText}>Crops</Text>
         </TouchableOpacity>
         
-        <TouchableOpacity style={styles.addButton}>
+        <TouchableOpacity
+  style={styles.addButton}
+  onPress={() => router.push("/plantdiseases")}
+>
           <Icon name="plus" size={32} color="#fff" />
         </TouchableOpacity>
         
@@ -239,48 +334,122 @@ export default Dashboard;
 const styles = StyleSheet.create({
   container: { 
     flex: 1, 
-    backgroundColor: "#F5F7F5" 
+    backgroundColor: "#F8FAF8" 
   },
 
-  header: {
+    moistureCard: {
+    backgroundColor: "#F3FBF5",
+    marginHorizontal: 20,
+    paddingVertical: 20,
+    paddingHorizontal: 16,
+    borderRadius: 20,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 3,
+    },
+
+    barRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-end",
+    height: 120,
+    marginBottom: 20,
+    },
+
+    barItem: {
+    alignItems: "center",
+    flex: 1,
+    },
+
+    bar: {
+    width: 18,
+    borderRadius: 10,
+    },
+
+    barLabel: {
+    marginTop: 8,
+    fontSize: 12,
+    color: "#7D8F7C",
+    fontWeight: "600",
+    },
+
+    moistureFooter: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: 20,
-    paddingTop: 50,
-    paddingBottom: 20,
-    backgroundColor: "#F5F7F5",
-  },
-  profileRow: { 
-    flexDirection: "row", 
-    alignItems: "center" 
-  },
-  avatarContainer: {
-    padding: 3,
-    backgroundColor: "#00C853",
-    borderRadius: 28,
-    marginRight: 12,
-  },
-  avatar: { 
-    width: 48, 
-    height: 48, 
-    borderRadius: 24,
-  },
-  welcome: { 
-    fontSize: 11, 
-    color: "#999",
-    fontWeight: "500",
-    letterSpacing: 0.5,
-  },
-  name: { 
-    fontSize: 20, 
+    },
+
+    moistureAvg: {
+    fontSize: 14,
     fontWeight: "700",
     color: "#1a1a1a",
-    marginTop: 2,
-  },
-  notificationButton: {
-    padding: 8,
-  },
+    },
+
+    optimalRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    },
+
+    optimalDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: "#00C853",
+    },
+
+    optimalText: {
+    fontSize: 13,
+    color: "#666",
+    fontWeight: "500",
+    },
+
+    header: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        paddingHorizontal: 20,
+        paddingTop: 50,
+        paddingBottom: 20,
+        backgroundColor: "#F8FAF8",
+    },
+    profileRow: { 
+        flexDirection: "row", 
+        alignItems: "center" 
+    },
+    avatarContainer: {
+        padding: 3,
+        backgroundColor: "#00C853",
+        borderRadius: 28,
+        marginRight: 12,
+        shadowColor: "#00C853",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.2,
+        shadowRadius: 4,
+        elevation: 3,
+    },
+    avatar: { 
+        width: 48, 
+        height: 48, 
+        borderRadius: 24,
+    },
+    welcome: { 
+        fontSize: 11, 
+        color: "#7D8F7C",
+        fontWeight: "600",
+        letterSpacing: 0.8,
+    },
+    name: { 
+        fontSize: 20, 
+        fontWeight: "700",
+        color: "#1a1a1a",
+        marginTop: 2,
+    },
+    notificationButton: {
+        padding: 8,
+    },
 
   sectionTitle: {
     fontSize: 20,
@@ -304,9 +473,9 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    elevation: 3,
   },
   temperatureCard: {
     backgroundColor: "#FFF5F2",
@@ -344,6 +513,67 @@ const styles = StyleSheet.create({
     color: "#1a1a1a",
   },
 
+  barTrack: {
+  height: "100%",
+  width: 18,
+  justifyContent: "flex-end", // THIS is the key
+  alignItems: "center",
+},
+
+    bar: {
+    width: 18,
+    borderRadius: 10,
+    },
+
+
+  graphCard: {
+    backgroundColor: "#fff",
+    marginHorizontal: 20,
+    padding: 20,
+    borderRadius: 20,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    elevation: 3,
+  },
+  graphFooter: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 16,
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: "#f0f0f0",
+  },
+  graphLabel: {
+    fontSize: 13,
+    color: "#999",
+    fontWeight: "500",
+    marginBottom: 4,
+  },
+  graphValue: {
+    fontSize: 24,
+    fontWeight: "700",
+    color: "#00C853",
+  },
+  legend: { 
+    flexDirection: "row", 
+    alignItems: "center",
+    gap: 6,
+  },
+  dot: {
+    width: 10,
+    height: 10,
+    backgroundColor: "#00C853",
+    borderRadius: 5,
+  },
+  legendText: { 
+    fontSize: 13, 
+    color: "#666",
+    fontWeight: "500",
+  },
+
   sectionHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -363,40 +593,50 @@ const styles = StyleSheet.create({
   },
   cropScrollContent: {
     paddingHorizontal: 20,
-    gap: 16,
   },
   cropCard: {
     backgroundColor: "#fff",
-    borderRadius: 20,
-    width: 300,
+    borderRadius: 24,
+    width: 310,
     marginRight: 16,
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 5,
     overflow: "hidden",
   },
   cropImage: {
     width: "100%",
-    height: 160,
+    height: 180,
+    resizeMode: "cover",
+  },
+  cropGradient: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 180,
+    backgroundColor: "rgba(0, 0, 0, 0.1)",
   },
   cropBadge: {
-    position: "absolute",
-    top: 12,
-    right: 12,
-    backgroundColor: "rgba(0, 0, 0, 0.7)",
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 12,
-  },
+  position: "absolute",
+  top: 16,
+  right: 16,
+  backgroundColor: "rgba(0, 200, 83, 0.9)",
+  paddingHorizontal: 14,
+  paddingVertical: 7,
+  borderRadius: 20,
+},
+
   cropBadgeText: {
     color: "#fff",
     fontSize: 12,
-    fontWeight: "600",
+    fontWeight: "700",
+    letterSpacing: 0.3,
   },
   cropInfo: { 
-    padding: 16,
+    padding: 18,
   },
   cropHeader: {
     flexDirection: "row",
@@ -405,9 +645,12 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   cropName: { 
-    fontSize: 18, 
+    fontSize: 19, 
     fontWeight: "700",
     color: "#1a1a1a",
+  },
+  menuButton: {
+    padding: 4,
   },
   cropDetail: {
     flexDirection: "row",
@@ -426,8 +669,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "#F0FFF4",
     padding: 12,
-    borderRadius: 12,
+    borderRadius: 14,
     marginTop: 4,
+  },
+  wateringRowDone: {
+    backgroundColor: "#E8F5E9",
+  },
+  wateringRowScheduled: {
+    backgroundColor: "#FFF8E1",
   },
   wateringInfo: {
     flexDirection: "row",
@@ -444,58 +693,18 @@ const styles = StyleSheet.create({
     color: "#00C853",
     fontWeight: "600",
   },
+  wateringTextScheduled: {
+    fontSize: 14,
+    color: "#F57C00",
+    fontWeight: "600",
+  },
   wateringCheck: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: "#E8F5E9",
+    backgroundColor: "#C8E6C9",
     justifyContent: "center",
     alignItems: "center",
-  },
-
-  graphCard: {
-    backgroundColor: "#fff",
-    marginHorizontal: 20,
-    padding: 20,
-    borderRadius: 20,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
-  },
-  graphFooter: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: 16,
-    paddingTop: 16,
-    borderTopWidth: 1,
-    borderTopColor: "#f0f0f0",
-  },
-  graphText: { 
-    fontSize: 14,
-    color: "#666",
-    fontWeight: "500",
-  },
-  graphValue: {
-    fontWeight: "700",
-    color: "#1a1a1a",
-  },
-  legend: { 
-    flexDirection: "row", 
-    alignItems: "center",
-    gap: 6,
-  },
-  dot: {
-    width: 10,
-    height: 10,
-    backgroundColor: "#00C853",
-    borderRadius: 5,
-  },
-  legendText: { 
-    fontSize: 13, 
-    color: "#666",
-    fontWeight: "500",
   },
 
   alertCard: {
@@ -508,9 +717,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    elevation: 3,
   },
   alertIcon: {
     width: 48,
@@ -525,6 +734,9 @@ const styles = StyleSheet.create({
   },
   heatAlert: {
     backgroundColor: "#FFF3E0",
+  },
+  fertilizerAlert: {
+    backgroundColor: "#F3E5F5",
   },
   alertText: { 
     flex: 1,
@@ -554,13 +766,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-around",
     alignItems: "center",
     paddingBottom: 10,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 8,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
   },
   navItem: {
     alignItems: "center",
@@ -588,9 +795,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 30,
     shadowColor: "#00C853",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
+    elevation: 10,
   },
 });

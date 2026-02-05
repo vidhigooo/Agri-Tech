@@ -1,5 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useNavigation } from "@react-navigation/native";
 import { ResizeMode, Video } from "expo-av";
+import { router } from "expo-router";
 import { useRef } from "react";
 import {
   Dimensions,
@@ -14,34 +16,38 @@ const { width, height } = Dimensions.get("window");
 
 export default function LoginScreen() {
   const videoRef = useRef<Video>(null);
+  const navigation = useNavigation(); // Add navigation hook
+
+
+
+const handleContinue = () => {
+  router.replace("/dashboard");
+};
 
   return (
     <View style={styles.container}>
-
       {/* Background Video */}
-     <Video
-  ref={videoRef}
-  source={require("../assets/agri.mp4")}
-  style={styles.backgroundVideo}
-  resizeMode={ResizeMode.COVER}
-  shouldPlay
-  isMuted
-  onPlaybackStatusUpdate={(status) => {
-    if (!status.isLoaded) return;
+      <Video
+        ref={videoRef}
+        source={require("../assets/agri.mp4")}
+        style={styles.backgroundVideo}
+        resizeMode={ResizeMode.COVER}
+        shouldPlay
+        isMuted
+        onPlaybackStatusUpdate={(status) => {
+          if (!status.isLoaded) return;
 
-    if (status.didJustFinish) {
-      videoRef.current?.replayAsync();
-    }
-  }}
-/>
-
+          if (status.didJustFinish) {
+            videoRef.current?.replayAsync();
+          }
+        }}
+      />
 
       {/* Dark Overlay */}
       <View style={styles.overlay} />
 
       {/* Content */}
       <View style={styles.content}>
-
         <View style={styles.iconCircle}>
           <Ionicons name="leaf" size={28} color="#00E676" />
         </View>
@@ -71,7 +77,7 @@ export default function LoginScreen() {
           style={styles.inputFull}
         />
 
-        <TouchableOpacity style={styles.button}>
+        <TouchableOpacity style={styles.button} onPress={handleContinue}>
           <Text style={styles.buttonText}>Continue</Text>
           <Ionicons name="arrow-forward" size={20} color="#000" />
         </TouchableOpacity>
@@ -81,7 +87,6 @@ export default function LoginScreen() {
           <Text style={styles.dot}>•</Text>
           <Text style={styles.footerText}>Privacy Policy</Text>
         </View>
-
       </View>
     </View>
   );

@@ -26,6 +26,8 @@ from .stt import initialize_whisper
 from .stt.router import router as stt_router
 from .tts import initialize_tts
 from .tts.router import router as tts_router
+from .llm import initialize_llm
+from .llm.router import router as llm_router
 from .schemas import (
     PredictionResponse, 
     CropRecommendationRequest,
@@ -47,6 +49,9 @@ CLASS_NAMES_PATH = os.path.join(MODEL_DIR, "class_names.json")
 
 # Crop recommendation model
 CROP_MODEL_PATH = os.path.join(MODEL_DIR, "crop_recommendation_lgbm_model.joblib")
+
+# LLM model (Gemma)
+LLM_MODEL_PATH = os.path.join(MODEL_DIR, "gemma-3-270m-it.Q4_K_M.gguf")
 
 # Note: If class_names.json doesn't exist in the Models directory,
 # you may need to copy it from the Notebooks directory
@@ -115,6 +120,18 @@ async def lifespan(app: FastAPI):
         print(f"WARNING: Could not load TTS model: {e}")
         print("Text-to-speech endpoint will not be available.")
     
+    # Load the LLM model (Gemma)
+    if os.path.exists(LLM_MODEL_PATH):
+        try:
+            initialize_llm(model_path=LLM_MODEL_PATH, n_ctx=2048, n_threads=4)
+            print("✓ LLM model (Gemma) loaded successfully!")
+        except Exception as e:
+            print(f"WARNING: Could not load LLM model: {e}")
+            print("LLM generation endpoint will not be available.")
+    else:
+        print(f"INFO: LLM model not found at {LLM_MODEL_PATH}")
+        print("LLM generation endpoint will not be available.")
+    
     print("=" * 80)
     print("Server is ready to accept requests")
     print("=" * 80 + "\n")
@@ -144,11 +161,15 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 # Include STT router
 app.include_router(stt_router)
 
 # Include TTS router
 app.include_router(tts_router)
+
+# Include LLM router
+app.include_router(llm_router)
 
 # ============================================================================
 # API ENDPOINTS
@@ -279,11 +300,18 @@ async def get_classes():
     try:
         classifier = get_classifier()
         return {
+            "success": True,
             "num_classes": classifier.get_num_classes(),
-            "classes": classifier.class_names
+            "classes": classifier.class_names,
+            "error": None
         }
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        return {
+            "success": False,
+            "num_classes": 0,
+            "classes": [],
+            "error": str(e)
+        }
 
 
 @app.post("/recommend-crop", response_model=CropRecommendationResponse, tags=["Prediction"])

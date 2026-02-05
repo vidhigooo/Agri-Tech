@@ -3,7 +3,7 @@ FastAPI Router for Text-to-Speech Endpoints
 
 Provides API endpoints for converting text to speech using pyttsx3
 """
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 from .service import text_to_speech
 from .schemas import TTSRequest, TTSResponse
 
@@ -54,16 +54,22 @@ async def text_to_speech_endpoint(request: TTSRequest):
     """
     # Validate text length
     if len(request.text) > 5000:
-        raise HTTPException(
-            status_code=400,
-            detail="Text too long. Maximum 5000 characters."
+        return TTSResponse(
+            success=False,
+            audio_base64="",
+            format="wav",
+            language=request.language,
+            error="Text too long. Maximum 5000 characters."
         )
     
     # Validate text is not empty
     if not request.text.strip():
-        raise HTTPException(
-            status_code=400,
-            detail="Text cannot be empty."
+        return TTSResponse(
+            success=False,
+            audio_base64="",
+            format="wav",
+            language=request.language,
+            error="Text cannot be empty."
         )
     
     try:
@@ -73,7 +79,10 @@ async def text_to_speech_endpoint(request: TTSRequest):
         return TTSResponse(**result)
     
     except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"TTS conversion failed: {str(e)}"
+        return TTSResponse(
+            success=False,
+            audio_base64="",
+            format="wav",
+            language=request.language,
+            error=f"TTS conversion failed: {str(e)}"
         )

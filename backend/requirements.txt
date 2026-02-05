@@ -35,3 +35,6 @@ requests==2.32.3
 # Optional: For better performance
 # python-jose[cryptography]  # If you add authentication later
 # aiofiles  # For async file operations
+
+#for offline HG model (llama-cpp-python)
+llama-cpp-python

@@ -3,7 +3,7 @@ FastAPI Router for Speech-to-Text Endpoints
 
 Provides API endpoints for audio transcription using Whisper
 """
-from fastapi import APIRouter, File, UploadFile, HTTPException
+from fastapi import APIRouter, File, UploadFile
 from .service import transcribe_audio
 from .schemas import TranscriptionResponse
 
@@ -41,9 +41,11 @@ async def transcribe_audio_endpoint(
     file_ext = audio.filename.lower().split('.')[-1] if '.' in audio.filename else ''
     
     if f'.{file_ext}' not in allowed_extensions:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Unsupported file format: .{file_ext}. Allowed: {', '.join(allowed_extensions)}"
+        return TranscriptionResponse(
+            success=False,
+            transcript="",
+            language=None,
+            error=f"Unsupported file format: .{file_ext}. Allowed: {', '.join(allowed_extensions)}"
         )
     
     try:
@@ -53,9 +55,11 @@ async def transcribe_audio_endpoint(
         # Check file size (limit to 25MB for practical purposes)
         max_size_mb = 25
         if len(audio_data) > max_size_mb * 1024 * 1024:
-            raise HTTPException(
-                status_code=413,
-                detail=f"File too large. Maximum size: {max_size_mb}MB"
+            return TranscriptionResponse(
+                success=False,
+                transcript="",
+                language=None,
+                error=f"File too large. Maximum size: {max_size_mb}MB"
             )
         
         # Perform transcription
@@ -63,10 +67,10 @@ async def transcribe_audio_endpoint(
         
         return TranscriptionResponse(**result)
     
-    except HTTPException:
-        raise
     except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Transcription failed: {str(e)}"
+        return TranscriptionResponse(
+            success=False,
+            transcript="",
+            language=None,
+            error=f"Transcription failed: {str(e)}"
         )

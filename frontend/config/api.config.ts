@@ -64,6 +64,9 @@ export const checkAPIHealth = async (): Promise<boolean> => {
     
     const response = await fetch(API_ENDPOINTS.health, {
       method: 'GET',
+      headers: {
+        'ngrok-skip-browser-warning': 'true',
+      },
       signal: controller.signal,
     });
     

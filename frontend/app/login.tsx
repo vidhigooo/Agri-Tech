@@ -35,16 +35,17 @@ export default function LoginScreen() {
       phoneNumber,
     });
 
-    const backendUrl = "https://unliftable-cheryll-snider.ngrok-free.dev";
+    const backendUrl = "https://unliftable-cheryll-snider.ngrok-free.dev/";
     
     console.log("Connecting to backend at:", backendUrl);
 
-    // Explicit fetch with proper headers to bypass Expo bundler interception
+    // Explicit fetch with proper headers to bypass ngrok browser warning
     const response = await fetch(backendUrl, {
       method: "GET",
       headers: {
         "Accept": "application/json",
         "Content-Type": "application/json",
+        "ngrok-skip-browser-warning": "true",
       },
       cache: "no-store",
     });

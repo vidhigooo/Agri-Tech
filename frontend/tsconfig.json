@@ -13,7 +13,7 @@
     "target": "ES2015",
     "module": "ESNext",
     "jsx": "react-native",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
     "paths": {

@@ -80,6 +80,9 @@ class APIService {
 
       const response = await fetch(API_ENDPOINTS.health, {
         method: 'GET',
+        headers: {
+          'ngrok-skip-browser-warning': 'true',
+        },
         signal: controller.signal,
       });
 
@@ -123,6 +126,7 @@ class APIService {
         body: formData,
         headers: {
           'Content-Type': 'multipart/form-data',
+          'ngrok-skip-browser-warning': 'true',
         },
         signal: controller.signal,
       });
@@ -154,6 +158,7 @@ class APIService {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'ngrok-skip-browser-warning': 'true',
         },
         body: JSON.stringify(data),
         signal: controller.signal,
@@ -199,6 +204,7 @@ class APIService {
         body: formData,
         headers: {
           'Content-Type': 'multipart/form-data',
+          'ngrok-skip-browser-warning': 'true',
         },
         signal: controller.signal,
       });
@@ -230,6 +236,7 @@ class APIService {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'ngrok-skip-browser-warning': 'true',
         },
         body: JSON.stringify({ text, language }),
         signal: controller.signal,
@@ -260,6 +267,9 @@ class APIService {
 
       const response = await fetch(API_ENDPOINTS.classes, {
         method: 'GET',
+        headers: {
+          'ngrok-skip-browser-warning': 'true',
+        },
         signal: controller.signal,
       });
 

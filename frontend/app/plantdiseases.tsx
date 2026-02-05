@@ -7,11 +7,13 @@ import {
   ScrollView,
   ActivityIndicator,
   ImageBackground,
+  Alert,
 } from "react-native";
 import { useState, useRef } from "react";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
 import { MaterialCommunityIcons as Icon } from "@expo/vector-icons";
+import { predictDisease, PredictionResponse } from "../services/api.service";
 
 export default function PlantDiseases() {
   const [permission, requestPermission] = useCameraPermissions();
@@ -22,6 +24,8 @@ export default function PlantDiseases() {
     "capture"
   );
   const [isCameraActive, setIsCameraActive] = useState(false);
+  const [predictionResult, setPredictionResult] = useState<PredictionResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const takePhoto = async () => {
     const photo = await cameraRef.current?.takePictureAsync();
@@ -29,7 +33,7 @@ export default function PlantDiseases() {
       setImageUri(photo.uri);
       setIsCameraActive(false);
       setStep("diagnosing");
-      simulateDiagnosis();
+      performDiagnosis(photo.uri);
     }
   };
 
@@ -42,21 +46,49 @@ export default function PlantDiseases() {
     if (!result.canceled) {
       setImageUri(result.assets[0].uri);
       setStep("diagnosing");
-      simulateDiagnosis();
+      performDiagnosis(result.assets[0].uri);
     }
   };
 
-  const simulateDiagnosis = () => {
-    // Replace this with real API call later
-    setTimeout(() => {
-      setStep("result");
-    }, 2500);
+  const performDiagnosis = async (imageUri: string) => {
+    try {
+      setError(null);
+      const result = await predictDisease(imageUri);
+      
+      if (result.success) {
+        setPredictionResult(result);
+        setStep("result");
+      } else {
+        throw new Error(result.error || "Prediction failed");
+      }
+    } catch (err: any) {
+      console.error("Diagnosis error:", err);
+      setError(err.message || "Failed to analyze image");
+      
+      Alert.alert(
+        "Diagnosis Failed",
+        err.message || "Failed to analyze image. Please check your connection and try again.",
+        [
+          {
+            text: "Retry",
+            onPress: () => performDiagnosis(imageUri),
+          },
+          {
+            text: "Cancel",
+            onPress: resetCapture,
+            style: "cancel",
+          },
+        ]
+      );
+    }
   };
 
   const resetCapture = () => {
     setStep("capture");
     setImageUri(null);
     setIsCameraActive(false);
+    setPredictionResult(null);
+    setError(null);
   };
 
   // PERMISSION HANDLING
@@ -243,91 +275,82 @@ export default function PlantDiseases() {
       {imageUri && (
         <View style={styles.resultImageCard}>
           <Image source={{ uri: imageUri }} style={styles.resultImage} />
-          <View style={styles.confidenceBadge}>
-            <Icon name="check-circle" size={18} color="#fff" />
-            <Text style={styles.confidenceText}>94% Match</Text>
-          </View>
+          {predictionResult && (
+            <View style={styles.confidenceBadge}>
+              <Icon name="check-circle" size={18} color="#fff" />
+              <Text style={styles.confidenceText}>
+                {Math.round(predictionResult.confidence * 100)}% Match
+              </Text>
+            </View>
+          )}
         </View>
       )}
 
-      {/* Crop Identified */}
-      <View style={styles.identificationCard}>
-        <View style={styles.identificationHeader}>
-          <View style={styles.cropIconCircle}>
-            <Icon name="sprout" size={32} color="#00C853" />
-          </View>
-          <View style={styles.cropInfoSection}>
-            <Text style={styles.identifiedLabel}>Identified Crop</Text>
-            <Text style={styles.cropName}>Tomato Plant</Text>
-            <Text style={styles.scientificName}>Solanum lycopersicum</Text>
-          </View>
-        </View>
-      </View>
-
       {/* Disease Card */}
-      <View style={styles.diseaseCard}>
-        <View style={styles.diseaseHeader}>
-          <View style={styles.diseaseIconCircle}>
-            <Icon name="alert-circle" size={36} color="#FF6B4A" />
+      {predictionResult && (
+        <View style={styles.diseaseCard}>
+          <View style={styles.diseaseHeader}>
+            <View style={styles.diseaseIconCircle}>
+              <Icon name="alert-circle" size={36} color="#FF6B4A" />
+            </View>
+            <View style={styles.diseaseInfoSection}>
+              <Text style={styles.diseaseName}>
+                {predictionResult.predicted_class.replace(/_/g, ' ')}
+              </Text>
+              <Text style={styles.diseaseScientific}>
+                Detected by AI Analysis
+              </Text>
+            </View>
           </View>
-          <View style={styles.diseaseInfoSection}>
-            <Text style={styles.diseaseName}>Early Blight</Text>
-            <Text style={styles.diseaseScientific}>Alternaria solani</Text>
-          </View>
-        </View>
 
-        <View style={styles.severityRow}>
-          <View style={styles.severityBadge}>
-            <Icon name="alert" size={14} color="#FF6B4A" />
-            <Text style={styles.severityText}>Moderate Severity</Text>
+          <View style={styles.severityRow}>
+            <View style={styles.severityBadge}>
+              <Icon name="alert" size={14} color="#FF6B4A" />
+              <Text style={styles.severityText}>
+                {predictionResult.confidence > 0.8 ? "High" : predictionResult.confidence > 0.6 ? "Moderate" : "Low"} Confidence
+              </Text>
+            </View>
+            <View style={styles.confidenceBadgeSmall}>
+              <Text style={styles.confidenceTextSmall}>
+                {Math.round(predictionResult.confidence * 100)}% Confidence
+              </Text>
+            </View>
           </View>
-          <View style={styles.confidenceBadgeSmall}>
-            <Text style={styles.confidenceTextSmall}>91% Confidence</Text>
-          </View>
-        </View>
 
-        <Text style={styles.diseaseDescription}>
-          Early blight is a common fungal disease affecting tomato plants, characterized 
-          by dark brown spots with concentric rings on older leaves. It typically appears 
-          during warm, humid conditions.
-        </Text>
-      </View>
-
-      {/* Symptoms */}
-      <View style={styles.sectionCard}>
-        <Text style={styles.sectionTitle}>Visible Symptoms</Text>
-        <View style={styles.symptomsList}>
-          <View style={styles.symptomItem}>
-            <View style={styles.symptomDot} />
-            <Text style={styles.symptomText}>Dark brown spots on lower leaves</Text>
-          </View>
-          <View style={styles.symptomItem}>
-            <View style={styles.symptomDot} />
-            <Text style={styles.symptomText}>Concentric rings forming target pattern</Text>
-          </View>
-          <View style={styles.symptomItem}>
-            <View style={styles.symptomDot} />
-            <Text style={styles.symptomText}>Yellowing around spots</Text>
-          </View>
-          <View style={styles.symptomItem}>
-            <View style={styles.symptomDot} />
-            <Text style={styles.symptomText}>Leaf wilting and dropping</Text>
-          </View>
+          <Text style={styles.diseaseDescription}>
+            AI analysis detected this condition with {Math.round(predictionResult.confidence * 100)}% confidence. 
+            Please consult with an agricultural expert for proper treatment recommendations.
+          </Text>
         </View>
-      </View>
+      )}
+
+      {/* Top 3 Predictions */}
+      {predictionResult && predictionResult.top_3_predictions && (
+        <View style={styles.sectionCard}>
+          <Text style={styles.sectionTitle}>Alternative Possibilities</Text>
+          {predictionResult.top_3_predictions.map((pred, index) => (
+            <View key={index} style={styles.symptomItem}>
+              <View style={styles.symptomDot} />
+              <Text style={styles.symptomText}>
+                {pred.class.replace(/_/g, ' ')} - {Math.round(pred.confidence * 100)}%
+              </Text>
+            </View>
+          ))}
+        </View>
+      )}
 
       {/* Immediate Actions */}
       <View style={styles.sectionCard}>
-        <Text style={styles.sectionTitle}>Immediate Actions Required</Text>
+        <Text style={styles.sectionTitle}>Recommended Actions</Text>
         
         <View style={styles.actionItem}>
           <View style={styles.actionNumber}>
             <Text style={styles.actionNumberText}>1</Text>
           </View>
           <View style={styles.actionContent}>
-            <Text style={styles.actionTitle}>Remove Infected Leaves</Text>
+            <Text style={styles.actionTitle}>Consult an Expert</Text>
             <Text style={styles.actionDescription}>
-              Carefully remove and dispose of all infected leaves to prevent spread
+              Contact a local agricultural extension officer or plant pathologist for confirmation
             </Text>
             <View style={styles.priorityBadge}>
               <Text style={styles.priorityText}>HIGH PRIORITY</Text>
@@ -340,9 +363,9 @@ export default function PlantDiseases() {
             <Text style={styles.actionNumberText}>2</Text>
           </View>
           <View style={styles.actionContent}>
-            <Text style={styles.actionTitle}>Apply Fungicide</Text>
+            <Text style={styles.actionTitle}>Isolate Affected Plants</Text>
             <Text style={styles.actionDescription}>
-              Use copper-based fungicide on remaining healthy foliage
+              Separate infected plants to prevent spread to healthy crops
             </Text>
             <View style={styles.priorityBadge}>
               <Text style={styles.priorityText}>HIGH PRIORITY</Text>
@@ -355,9 +378,9 @@ export default function PlantDiseases() {
             <Text style={styles.actionNumberText}>3</Text>
           </View>
           <View style={styles.actionContent}>
-            <Text style={styles.actionTitle}>Improve Air Circulation</Text>
+            <Text style={styles.actionTitle}>Monitor Other Plants</Text>
             <Text style={styles.actionDescription}>
-              Prune plants to increase airflow and reduce humidity
+              Regularly inspect nearby plants for similar symptoms
             </Text>
             <View style={[styles.priorityBadge, styles.priorityMedium]}>
               <Text style={styles.priorityText}>MEDIUM PRIORITY</Text>

@@ -1,28 +1,29 @@
 # FastAPI Backend Requirements
 # Plant Disease Classifier API
+# Python 3.13 compatible
 
 # Web Framework
 fastapi==0.115.5
 uvicorn[standard]==0.32.1
-python-multipart==0.0.20  # Required for file uploads
+python-multipart==0.0.20
 
 # Deep Learning & Image Processing
-tensorflow==2.20.0
+tensorflow>=2.16.0
 Pillow==11.0.0
-numpy==2.2.1
+numpy>=1.26.0
 
 # Machine Learning (for crop recommendation)
-lightgbm==4.5.0
-scikit-learn==1.6.1
-joblib==1.4.2
-pandas
+lightgbm>=4.3.0
+scikit-learn>=1.5.0
+joblib>=1.4.0
+pandas>=2.2.0
 
 # Speech-to-Text (Whisper)
 openai-whisper
-ffmpeg-python  # Required by Whisper for audio processing
+ffmpeg-python
 
 # Text-to-Speech (pyttsx3)
-pyttsx3  # Offline TTS engine for multiple languages
+pyttsx3
 
 # API & Data Validation
 pydantic==2.10.4

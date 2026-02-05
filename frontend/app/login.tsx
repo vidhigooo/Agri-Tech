@@ -1,8 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useNavigation } from "@react-navigation/native";
 import { ResizeMode, Video } from "expo-av";
-import { router } from "expo-router";
-import { useRef } from "react";
+import { useRef, useState } from "react";
+
 import {
   Dimensions,
   StyleSheet,
@@ -16,12 +15,57 @@ const { width, height } = Dimensions.get("window");
 
 export default function LoginScreen() {
   const videoRef = useRef<Video>(null);
-  const navigation = useNavigation(); // Add navigation hook
 
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [apiMessage, setApiMessage] = useState("");
+  const [error, setError] = useState("");
 
+  const callBackend = async () => {
+  try {
+    setLoading(true);
+    setError("");
+    setApiMessage("");
 
-const handleContinue = () => {
-  router.replace("/dashboard");
+    console.log("Attempting to connect to backend with:", {
+      firstName,
+      lastName,
+      phoneNumber,
+    });
+
+    const backendUrl = "https://unliftable-cheryll-snider.ngrok-free.dev";
+    
+    console.log("Connecting to backend at:", backendUrl);
+
+    // Explicit fetch with proper headers to bypass Expo bundler interception
+    const response = await fetch(backendUrl, {
+      method: "GET",
+      headers: {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+      },
+      cache: "no-store",
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+      setApiMessage(
+        `Connected to ${data.message || "Plant Disease Classifier API"}`
+      );
+      // OPTIONAL: navigate after success
+      // router.replace("/(tabs)");
+    } else {
+      setError(data.error || "Login failed");
+    }
+  } catch (err) {
+    console.error(err);
+    setError("Failed to connect to backend");
+  } finally {
+    setLoading(false);
+  }
 };
 
   return (
@@ -36,7 +80,6 @@ const handleContinue = () => {
         isMuted
         onPlaybackStatusUpdate={(status) => {
           if (!status.isLoaded) return;
-
           if (status.didJustFinish) {
             videoRef.current?.replayAsync();
           }
@@ -62,11 +105,15 @@ const handleContinue = () => {
             placeholder="First Name"
             placeholderTextColor="#666"
             style={styles.inputHalf}
+            value={firstName}
+            onChangeText={setFirstName}
           />
           <TextInput
             placeholder="Last Name"
             placeholderTextColor="#666"
             style={styles.inputHalf}
+            value={lastName}
+            onChangeText={setLastName}
           />
         </View>
 
@@ -75,12 +122,30 @@ const handleContinue = () => {
           placeholderTextColor="#666"
           keyboardType="phone-pad"
           style={styles.inputFull}
+          value={phoneNumber}
+          onChangeText={setPhoneNumber}
         />
 
-        <TouchableOpacity style={styles.button} onPress={handleContinue}>
-          <Text style={styles.buttonText}>Continue</Text>
-          <Ionicons name="arrow-forward" size={20} color="#000" />
+        <TouchableOpacity
+          style={styles.button}
+          onPress={callBackend}
+          disabled={loading}
+        >
+          <Text style={styles.buttonText}>
+            {loading ? "Connecting..." : "Continue"}
+          </Text>
+          {!loading && (
+            <Ionicons name="arrow-forward" size={20} color="#000" />
+          )}
         </TouchableOpacity>
+
+        {apiMessage ? (
+          <Text style={styles.successText}>{apiMessage}</Text>
+        ) : null}
+
+        {error ? (
+          <Text style={styles.errorText}>{error}</Text>
+        ) : null}
 
         <View style={styles.footer}>
           <Text style={styles.footerText}>Help Center</Text>
@@ -93,9 +158,7 @@ const handleContinue = () => {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
+  container: { flex: 1 },
   backgroundVideo: {
     width,
     height,
@@ -158,6 +221,17 @@ const styles = StyleSheet.create({
   buttonText: {
     fontWeight: "bold",
     fontSize: 16,
+  },
+  successText: {
+    color: "#00E676",
+    textAlign: "center",
+    marginTop: 16,
+    fontWeight: "bold",
+  },
+  errorText: {
+    color: "#ff5252",
+    textAlign: "center",
+    marginTop: 16,
   },
   footer: {
     flexDirection: "row",

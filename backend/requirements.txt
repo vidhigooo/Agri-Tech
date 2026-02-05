@@ -21,6 +21,9 @@ pandas
 openai-whisper
 ffmpeg-python  # Required by Whisper for audio processing
 
+# Text-to-Speech (pyttsx3)
+pyttsx3  # Offline TTS engine for multiple languages
+
 # API & Data Validation
 pydantic==2.10.4
 pydantic-settings==2.7.0

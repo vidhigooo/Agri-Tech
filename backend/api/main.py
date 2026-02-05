@@ -24,6 +24,8 @@ from .inference import initialize_classifier, get_classifier
 from .crop_inference import initialize_recommender, get_recommender
 from .stt import initialize_whisper
 from .stt.router import router as stt_router
+from .tts import initialize_tts
+from .tts.router import router as tts_router
 from .schemas import (
     PredictionResponse, 
     CropRecommendationRequest,
@@ -105,6 +107,14 @@ async def lifespan(app: FastAPI):
         print(f"WARNING: Could not load Whisper model: {e}")
         print("Speech-to-text endpoint will not be available.")
     
+    # Load the Coqui TTS model for Text-to-Speech
+    try:
+        initialize_tts()  # Using default multilingual model
+        print("✓ Coqui TTS model loaded successfully!")
+    except Exception as e:
+        print(f"WARNING: Could not load TTS model: {e}")
+        print("Text-to-speech endpoint will not be available.")
+    
     print("=" * 80)
     print("Server is ready to accept requests")
     print("=" * 80 + "\n")
@@ -136,6 +146,9 @@ app.add_middleware(
 )
 # Include STT router
 app.include_router(stt_router)
+
+# Include TTS router
+app.include_router(tts_router)
 
 # ============================================================================
 # API ENDPOINTS

@@ -22,6 +22,8 @@ from contextlib import asynccontextmanager
 
 from .inference import initialize_classifier, get_classifier
 from .crop_inference import initialize_recommender, get_recommender
+from .stt import initialize_whisper
+from .stt.router import router as stt_router
 from .schemas import (
     PredictionResponse, 
     CropRecommendationRequest,
@@ -95,6 +97,14 @@ async def lifespan(app: FastAPI):
         print(f"INFO: Crop recommendation model not found at {CROP_MODEL_PATH}")
         print("Crop recommendation endpoint will not be available.")
     
+    # Load the Whisper model for Speech-to-Text
+    try:
+        initialize_whisper(model_name="base")  # Using 'base' model for balance
+        print("✓ Whisper STT model loaded successfully!")
+    except Exception as e:
+        print(f"WARNING: Could not load Whisper model: {e}")
+        print("Speech-to-text endpoint will not be available.")
+    
     print("=" * 80)
     print("Server is ready to accept requests")
     print("=" * 80 + "\n")
@@ -124,7 +134,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
+# Include STT router
+app.include_router(stt_router)
 
 # ============================================================================
 # API ENDPOINTS

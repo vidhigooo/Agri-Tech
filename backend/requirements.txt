@@ -17,6 +17,10 @@ scikit-learn==1.6.1
 joblib==1.4.2
 pandas
 
+# Speech-to-Text (Whisper)
+openai-whisper
+ffmpeg-python  # Required by Whisper for audio processing
+
 # API & Data Validation
 pydantic==2.10.4
 pydantic-settings==2.7.0

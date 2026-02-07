@@ -93,3 +93,4 @@ ngrok
 ngrok.exe
 ngrok.yml
 *.ngrok.io
+*.gguf 

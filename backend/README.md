@@ -34,14 +34,18 @@ pip install -r requirements.txt
 ### 2. Ensure Model Files Exist
 
 Make sure these files are in `backend/ML/Models/`:
+
 - `plant_disease_model.keras`
 - `class_names.json`
 
 If `class_names.json` is missing, run:
+
 ```bash
 cd ..
 python create_class_names.py
 ```
+
+> **Note:** The Gemma LLM model (`gemma-3-270m-it.Q4_K_M.gguf`) is **automatically downloaded** from Hugging Face when the server starts for the first time. See [MODEL_AUTO_DOWNLOAD.md](MODEL_AUTO_DOWNLOAD.md) for details.
 
 ### 3. Start the Server
 
@@ -63,6 +67,7 @@ python test_api.py path/to/test_image.jpg
 ```
 
 Or test via curl:
+
 ```bash
 curl -X POST "http://localhost:8000/predict" -F "file=@test_image.jpg"
 ```
@@ -70,17 +75,20 @@ curl -X POST "http://localhost:8000/predict" -F "file=@test_image.jpg"
 ## 📚 API Documentation
 
 Once the server is running, visit:
+
 - **Swagger UI**: http://localhost:8000/docs
 - **ReDoc**: http://localhost:8000/redoc
 
 ## 🔌 API Endpoints
 
 ### 1. Health Check
+
 ```
 GET /health
 ```
 
 **Response:**
+
 ```json
 {
   "status": "healthy",
@@ -90,15 +98,18 @@ GET /health
 ```
 
 ### 2. Predict Disease
+
 ```
 POST /predict
 Content-Type: multipart/form-data
 ```
 
 **Request:**
+
 - `file`: Image file (JPEG, PNG, etc.)
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -115,6 +126,7 @@ Content-Type: multipart/form-data
 ```
 
 **Error Response:**
+
 ```json
 {
   "success": false,
@@ -126,11 +138,13 @@ Content-Type: multipart/form-data
 ```
 
 ### 3. Get All Classes
+
 ```
 GET /classes
 ```
 
 **Response:**
+
 ```json
 {
   "num_classes": 38,
@@ -168,7 +182,7 @@ with open('test_image.jpg', 'rb') as f:
     files = {'file': f}
     response = requests.post('http://localhost:8000/predict', files=files)
     result = response.json()
-    
+
 print(f"Predicted: {result['predicted_class']}")
 print(f"Confidence: {result['confidence']:.2%}")
 ```
@@ -194,31 +208,31 @@ Example React Native code to call the API:
 ```javascript
 async function predictDisease(imageUri) {
   const formData = new FormData();
-  formData.append('file', {
+  formData.append("file", {
     uri: imageUri,
-    type: 'image/jpeg',
-    name: 'plant_image.jpg'
+    type: "image/jpeg",
+    name: "plant_image.jpg",
   });
 
   try {
-    const response = await fetch('http://YOUR_SERVER_IP:8000/predict', {
-      method: 'POST',
+    const response = await fetch("http://YOUR_SERVER_IP:8000/predict", {
+      method: "POST",
       body: formData,
       headers: {
-        'Content-Type': 'multipart/form-data',
-      }
+        "Content-Type": "multipart/form-data",
+      },
     });
 
     const result = await response.json();
-    
+
     if (result.success) {
-      console.log('Disease:', result.predicted_class);
-      console.log('Confidence:', result.confidence);
+      console.log("Disease:", result.predicted_class);
+      console.log("Confidence:", result.confidence);
     } else {
-      console.error('Error:', result.error);
+      console.error("Error:", result.error);
     }
   } catch (error) {
-    console.error('Request failed:', error);
+    console.error("Request failed:", error);
   }
 }
 ```
@@ -276,6 +290,7 @@ app.add_middleware(
 ## 🐛 Troubleshooting
 
 ### Model file not found
+
 ```
 ERROR: Model file not found at backend/ML/Models/plant_disease_model.keras
 ```
@@ -283,11 +298,13 @@ ERROR: Model file not found at backend/ML/Models/plant_disease_model.keras
 **Solution:** Ensure the model file exists. If you trained the model in Google Colab, download it to the correct location.
 
 ### Class names file missing
+
 ```
 WARNING: Class names file not found
 ```
 
 **Solution:** Run the class names extraction script:
+
 ```bash
 python create_class_names.py
 ```
@@ -295,11 +312,13 @@ python create_class_names.py
 Or create it manually based on your dataset classes.
 
 ### Port already in use
+
 ```
 ERROR: [Errno 48] Address already in use
 ```
 
 **Solution:** Kill the process using port 8000:
+
 ```bash
 # Windows
 netstat -ano | findstr :8000
@@ -310,6 +329,7 @@ lsof -ti:8000 | xargs kill -9
 ```
 
 Or use a different port:
+
 ```bash
 uvicorn api.main:app --port 8001
 ```

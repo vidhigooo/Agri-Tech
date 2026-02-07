@@ -22,12 +22,16 @@ from contextlib import asynccontextmanager
 
 from .inference import initialize_classifier, get_classifier
 from .crop_inference import initialize_recommender, get_recommender
+from .disease_efficientnet import initialize_efficientnet_classifier
+from .disease.router import router as disease_router
+from .crop.router import router as crop_router
 from .stt import initialize_whisper
 from .stt.router import router as stt_router
 from .tts import initialize_tts
 from .tts.router import router as tts_router
 from .llm import initialize_llm
 from .llm.router import router as llm_router
+from .weather_crop.router import router as weather_crop_router
 from .schemas import (
     PredictionResponse, 
     CropRecommendationRequest,
@@ -49,6 +53,8 @@ CLASS_NAMES_PATH = os.path.join(MODEL_DIR, "class_names.json")
 
 # Crop recommendation model
 CROP_MODEL_PATH = os.path.join(MODEL_DIR, "crop_recommendation_lgbm_model.joblib")
+CROP_SCALER_PATH = os.path.join(MODEL_DIR, "crop_scaler.joblib")
+CROP_LABEL_ENCODER_PATH = os.path.join(MODEL_DIR, "crop_label_encoder.joblib")
 
 # LLM model (Gemma)
 LLM_MODEL_PATH = os.path.join(MODEL_DIR, "gemma-3-270m-it.Q4_K_M.gguf")
@@ -95,7 +101,7 @@ async def lifespan(app: FastAPI):
     # Load the crop recommendation model
     if os.path.exists(CROP_MODEL_PATH):
         try:
-            initialize_recommender(CROP_MODEL_PATH)
+            initialize_recommender(CROP_MODEL_PATH, CROP_SCALER_PATH, CROP_LABEL_ENCODER_PATH)
             print("✓ Crop recommendation model loaded successfully!")
         except Exception as e:
             print(f"WARNING: Could not load crop recommendation model: {e}")
@@ -120,17 +126,21 @@ async def lifespan(app: FastAPI):
         print(f"WARNING: Could not load TTS model: {e}")
         print("Text-to-speech endpoint will not be available.")
     
-    # Load the LLM model (Gemma)
-    if os.path.exists(LLM_MODEL_PATH):
-        try:
-            initialize_llm(model_path=LLM_MODEL_PATH, n_ctx=2048, n_threads=4)
-            print("✓ LLM model (Gemma) loaded successfully!")
-        except Exception as e:
-            print(f"WARNING: Could not load LLM model: {e}")
-            print("LLM generation endpoint will not be available.")
-    else:
-        print(f"INFO: LLM model not found at {LLM_MODEL_PATH}")
+    # Load the LLM model (Gemma) - will auto-download if not present
+    try:
+        initialize_llm(model_path=LLM_MODEL_PATH, n_ctx=2048, n_threads=4)
+        print("✓ LLM model (Gemma) loaded successfully!")
+    except Exception as e:
+        print(f"WARNING: Could not load LLM model: {e}")
         print("LLM generation endpoint will not be available.")
+    
+    # Load the EfficientNetB3 disease model (99.30% accuracy)
+    try:
+        initialize_efficientnet_classifier()
+        print("✓ EfficientNetB3 disease model loaded successfully!")
+    except Exception as e:
+        print(f"WARNING: Could not load EfficientNetB3 model: {e}")
+        print("EfficientNetB3 disease prediction endpoint will not be available.")
     
     print("=" * 80)
     print("Server is ready to accept requests")
@@ -170,6 +180,15 @@ app.include_router(tts_router)
 
 # Include LLM router
 app.include_router(llm_router)
+
+# Include EfficientNetB3 Disease router
+app.include_router(disease_router)
+
+# Include Crop Recommendation router
+app.include_router(crop_router)
+
+# Include Weather-based Crop Recommendation router
+app.include_router(weather_crop_router)
 
 # ============================================================================
 # API ENDPOINTS

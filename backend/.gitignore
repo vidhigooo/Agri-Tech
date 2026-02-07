@@ -57,10 +57,14 @@ htmlcov/
 checkpoint/
 saved_models/
 
-# Model files (optional - uncomment if you don't want to commit large models)
-# *.keras
-# *.tflite
-# *.joblib
+# Model files
+*.keras
+*.tflite
+*.joblib
+*.gguf
+
+# Model directory
+ML/Models/
 
 # Dataset (usually too large for git)
 balanced_plantvillage/

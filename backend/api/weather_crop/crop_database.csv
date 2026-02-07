@@ -1,0 +1,36 @@
+crop_name,min_temp_c,max_temp_c,min_rainfall_mm,max_rainfall_mm,min_humidity,max_humidity,suitable_regions,soil_type,season,growth_duration_days,description
+Rice,20,35,1000,2500,60,90,tropical;subtropical,clayey;loamy,kharif,120,Staple grain crop requiring warm temperatures and high moisture
+Wheat,10,25,300,1100,30,70,temperate;subtropical,loamy;sandy-loam,rabi,130,Cool-season cereal grain ideal for temperate climates
+Maize,18,32,500,1500,50,80,tropical;subtropical;temperate,loamy;sandy-loam,kharif,100,Versatile cereal crop adaptable to many climates
+Barley,5,20,250,800,30,60,temperate;arid,loamy;sandy,rabi,110,Hardy cereal grain tolerant of cool and dry conditions
+Sorghum,25,40,400,1000,40,70,tropical;arid;subtropical,sandy;loamy,kharif,110,Drought-resistant grain crop for hot and arid areas
+Millet,20,35,300,900,30,65,tropical;arid;subtropical,sandy;loamy,kharif,90,Small-seeded cereal thriving in semi-arid conditions
+Sugarcane,20,38,1200,2500,60,90,tropical;subtropical,loamy;clayey,annual,365,Tropical perennial grass harvested for sugar production
+Cotton,21,35,500,1500,40,70,tropical;subtropical;arid,loamy;sandy-loam,kharif,180,Fiber crop needing warm days and moderate moisture
+Soybean,20,30,500,1500,60,85,tropical;subtropical;temperate,loamy;clayey,kharif,120,Protein-rich legume fixing atmospheric nitrogen
+Groundnut,22,33,400,1200,50,75,tropical;subtropical,sandy;sandy-loam,kharif,130,Oilseed legume preferring warm sandy soils
+Sunflower,18,30,400,1000,40,65,temperate;subtropical,loamy;sandy-loam,rabi,100,Oilseed crop tolerant of moderate drought conditions
+Potato,10,22,400,800,60,80,temperate;subtropical,loamy;sandy-loam,rabi,100,Tuber crop thriving in cool moist climates
+Tomato,18,30,400,1200,50,80,tropical;subtropical;temperate,loamy;sandy-loam,all-season,90,Warm-season vegetable widely cultivated globally
+Onion,12,28,350,800,50,70,temperate;subtropical,loamy;sandy-loam,rabi,120,Bulb vegetable adaptable to varied temperature ranges
+Chickpea,15,30,300,700,30,60,temperate;arid;subtropical,loamy;sandy,rabi,110,Drought-tolerant pulse crop for cooler dry seasons
+Lentil,10,25,250,600,30,60,temperate;arid,loamy;sandy-loam,rabi,110,Cool-season pulse with low water requirements
+Mustard,10,25,300,700,40,65,temperate;subtropical,loamy;sandy-loam,rabi,110,Oilseed crop suited for cool dry winters
+Tea,15,30,1500,3000,70,95,tropical;subtropical,acidic-loamy,annual,365,Evergreen shrub needing high rainfall and humidity
+Coffee,15,28,1200,2500,60,90,tropical;subtropical,loamy;volcanic,annual,365,Tropical shrub thriving in shaded humid highlands
+Banana,22,35,1000,2500,70,95,tropical;subtropical,loamy;clayey,annual,300,Tropical fruit crop demanding warmth and moisture
+Mango,24,38,500,2500,50,80,tropical;subtropical,loamy;sandy-loamy,annual,365,Tropical fruit tree tolerant of seasonal drought
+Cassava,22,32,800,2000,60,85,tropical,loamy;sandy,annual,300,Starchy root crop resilient to poor tropical soils
+Coconut,25,35,1000,2500,70,95,tropical,sandy;loamy,annual,365,Tropical palm growing well in coastal humid zones
+Olive,10,25,200,600,30,60,mediterranean;temperate,loamy;sandy,annual,365,Evergreen tree adapted to dry Mediterranean climates
+Grape,15,30,300,800,40,70,mediterranean;temperate,loamy;sandy-loam,annual,180,Vine fruit suited for warm dry summers
+Jute,24,37,1200,2500,70,90,tropical;subtropical,loamy;clayey,kharif,120,Fiber crop requiring hot humid monsoon conditions
+Rubber,22,35,1500,3000,75,95,tropical,loamy;laterite,annual,365,Tropical tree yielding latex in hot humid climates
+Cacao,20,30,1500,2500,70,90,tropical,loamy;clayey,annual,365,Tropical tree producing cocoa beans in shaded forest
+Peanut,22,33,400,1200,50,75,tropical;subtropical,sandy;sandy-loam,kharif,130,Oilseed legume similar to groundnut for warm regions
+Cabbage,10,22,400,800,60,80,temperate;subtropical,loamy;clayey,rabi,90,Cool-season leafy vegetable rich in vitamins
+Carrot,10,24,400,800,60,80,temperate;subtropical,sandy-loamy;loamy,rabi,90,Root vegetable preferring loose cool soils
+Pepper,18,32,500,1200,50,80,tropical;subtropical;temperate,loamy;sandy-loam,all-season,80,Warm-season vegetable with many cultivated varieties
+Watermelon,22,35,400,1000,50,75,tropical;subtropical,sandy;sandy-loamy,kharif,90,Vine fruit needing warm days and sandy soils
+Apple,5,22,500,1200,50,75,temperate,loamy;sandy-loamy,annual,365,Deciduous fruit tree requiring winter chill hours
+Strawberry,10,25,500,1000,60,80,temperate;subtropical,loamy;sandy-loam,rabi,90,Low-growing berry preferring cool mild climates

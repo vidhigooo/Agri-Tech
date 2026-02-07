@@ -26,8 +26,9 @@ async def generate_text_endpoint(
     audio: Optional[UploadFile] = File(None, description="Audio file to transcribe and process"),
     max_tokens: Optional[int] = Form(512, description="Maximum tokens to generate", ge=1, le=2048),
     temperature: Optional[float] = Form(0.7, description="Sampling temperature", ge=0.0, le=1.0),
-    system_prompt: Optional[str] = Form(None, description="Optional system instructions")
-):
+    system_prompt: Optional[str] = Form(None, description="Optional system instructions"),
+    session_id: Optional[str] = Form(None, description="Session ID for conversation context (512 token window)")
+) -> LLMResponse:
     """
     Generate text response from LLM model
     
@@ -53,8 +54,12 @@ async def generate_text_endpoint(
     ```
     """
     
+    # Handle audio validation - check if it's actually a file
+    has_audio = audio is not None and hasattr(audio, 'filename') and audio.filename
+    has_text = text is not None and text.strip()
+    
     # Validate that exactly one input is provided
-    if text and audio:
+    if has_text and has_audio:
         return LLMResponse(
             success=False,
             text=None,
@@ -65,7 +70,7 @@ async def generate_text_endpoint(
             error="Please provide either 'text' or 'audio', not both"
         )
     
-    if not text and not audio:
+    if not has_text and not has_audio:
         return LLMResponse(
             success=False,
             text=None,
@@ -82,7 +87,7 @@ async def generate_text_endpoint(
     
     try:
         # Process audio input if provided
-        if audio:
+        if has_audio:
             input_type = "voice"
             
             # Validate audio file type
@@ -104,7 +109,7 @@ async def generate_text_endpoint(
             audio_content = await audio.read()
             
             # Transcribe audio to text
-            transcription_result = transcribe_audio(audio_content, audio.filename)
+            transcription_result = await transcribe_audio(audio_content, audio.filename)
             
             if not transcription_result["success"]:
                 return LLMResponse(
@@ -123,14 +128,13 @@ async def generate_text_endpoint(
             # Use direct text input
             user_input = text
         
-        # Create chat prompt
-        prompt = create_chat_prompt(user_input, system_prompt)
-        
-        # Generate response from LLM
+        # Generate response from LLM (with conversation context if session_id provided)
         result = generate_response(
-            prompt=prompt,
+            prompt=user_input,  # Pass raw user input, context handled in service
             max_tokens=max_tokens,
-            temperature=temperature
+            temperature=temperature,
+            session_id=session_id,  # Enable conversation context
+            system_prompt=system_prompt  # Pass system instructions
         )
         
         if not result["success"]:
@@ -187,14 +191,13 @@ async def generate_from_text_only(request: LLMTextRequest):
     ```
     """
     try:
-        # Create chat prompt
-        prompt = create_chat_prompt(request.text, request.system_prompt)
-        
-        # Generate response from LLM
+        # Generate response from LLM (with conversation context if session_id provided)
         result = generate_response(
-            prompt=prompt,
+            prompt=request.text,  # Pass raw user input, context handled in service
             max_tokens=request.max_tokens,
-            temperature=request.temperature
+            temperature=request.temperature,
+            session_id=request.session_id,  # Enable conversation context
+            system_prompt=request.system_prompt  # Pass system instructions
         )
         
         if not result["success"]:

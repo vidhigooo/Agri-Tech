@@ -14,11 +14,13 @@ class LLMTextRequest(BaseModel):
         max_tokens: Maximum tokens to generate (optional)
         temperature: Sampling temperature 0.0-1.0 (optional)
         system_prompt: Optional system instructions
+        session_id: Optional session ID for conversation context (512 token window)
     """
     text: str = Field(..., description="Input text or prompt")
     max_tokens: Optional[int] = Field(512, description="Maximum tokens to generate", ge=1, le=2048)
     temperature: Optional[float] = Field(0.7, description="Sampling temperature", ge=0.0, le=1.0)
     system_prompt: Optional[str] = Field(None, description="Optional system instructions")
+    session_id: Optional[str] = Field(None, description="Session ID for maintaining conversation context")
 
 
 class LLMResponse(BaseModel):

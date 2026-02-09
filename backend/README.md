@@ -1,396 +1,595 @@
-# Plant Disease Classifier - FastAPI Backend
+# Agri-Tech Backend API
 
-Production-ready FastAPI backend for plant disease classification using deep learning.
+Production-ready FastAPI backend for agricultural intelligence featuring plant disease detection, crop recommendation, LLM-powered chat, and weather-based insights.
+
+---
+
+## 🌟 Features
+
+### 1. **Plant Disease Detection**
+- EfficientNetB3 model with 99.30% accuracy
+- Supports 15 disease classes across Tomato, Potato & Pepper
+- Real-time image classification
+
+### 2. **Crop Recommendation**
+- LightGBM ML model for intelligent crop suggestions
+- Based on soil nutrients (N, P, K) and climate conditions
+- Confidence scoring for each recommendation
+
+### 3. **Weather-Based Crop Insights**
+- Real-time weather data from OpenWeatherMap
+- Climate-based crop suitability analysis
+- Regional crop recommendations
+
+### 4. **Conversational AI (LLM)**
+- Gemma-3-270m model for agricultural queries
+- Offline inference (no API keys needed)
+- Supports both text and voice inputs
+- Conversation context management (512 token window)
+- City-specific crop knowledge for Indian regions
+
+### 5. **Speech Services**
+- **STT (Speech-to-Text)**: Whisper model for audio transcription
+- **TTS (Text-to-Speech)**: pyttsx3 for offline voice synthesis
+- Supports English and Hindi
+
+---
 
 ## 📁 Project Structure
 
 ```
 backend/
 ├── api/
-│   ├── __init__.py
-│   ├── main.py              # FastAPI application (entry point)
-│   ├── inference.py         # Model loading and inference logic
-│   └── schemas.py           # Pydantic models for API responses
+│   ├── main.py                  # FastAPI application entry point
+│   ├── inference.py             # Plant disease model inference
+│   ├── schemas.py               # Base Pydantic schemas
+│   ├── crop/                    # Crop recommendation module
+│   │   ├── router.py
+│   │   └── schemas.py
+│   ├── disease/                 # Disease detection module
+│   │   ├── router.py
+│   │   └── disease_efficientnet.py
+│   ├── llm/                     # Language model module
+│   │   ├── router.py
+│   │   ├── schemas.py
+│   │   └── service.py
+│   ├── stt/                     # Speech-to-text module
+│   │   ├── router.py
+│   │   ├── schemas.py
+│   │   └── service.py
+│   ├── tts/                     # Text-to-speech module
+│   │   ├── router.py
+│   │   ├── schemas.py
+│   │   └── service.py
+│   └── weather_crop/            # Weather-based crop module
+│       ├── router.py
+│       ├── schemas.py
+│       ├── service.py
+│       ├── weather.py
+│       ├── recommender.py
+│       ├── regions.py
+│       ├── crops.py
+│       └── crop_database.csv
 ├── ML/
-│   ├── Models/
-│   │   ├── plant_disease_model.keras    # Trained Keras model
-│   │   ├── plant_disease_model.tflite   # TensorFlow Lite model
-│   │   └── class_names.json             # List of disease classes
-│   └── Notebooks/
-│       └── Image_Classification.ipynb   # Training notebook (reference only)
-├── test_api.py              # Test client for API verification
-└── requirements.txt         # Python dependencies
+│   ├── Models/                  # AI models (auto-downloaded)
+│   │   ├── gemma-3-270m-it.Q4_K_M.gguf          # LLM model
+│   │   ├── crop_recommendation_lgbm_model.joblib # Crop ML model
+│   │   └── efficientnetb3-Plant Village.h5      # Disease model
+│   └── Notebooks/               # Training notebooks (reference)
+├── tests/                       # All test files
+├── assets/                      # Audio files
+├── config.py                    # Configuration (API keys)
+├── requirements.txt             # Python dependencies
+└── run_server.py                # Server startup script
 ```
+
+---
 
 ## 🚀 Quick Start
 
-### 1. Install Dependencies
+See [SETUP.md](SETUP.md) for detailed installation instructions.
 
+**TL;DR:**
 ```bash
 cd backend
 pip install -r requirements.txt
+python run_server.py
 ```
 
-### 2. Ensure Model Files Exist
+Server starts at: **http://localhost:8000**
 
-Make sure these files are in `backend/ML/Models/`:
-
-- `plant_disease_model.keras`
-- `class_names.json`
-
-If `class_names.json` is missing, run:
-
-```bash
-cd ..
-python create_class_names.py
-```
-
-> **Note:** The Gemma LLM model (`gemma-3-270m-it.Q4_K_M.gguf`) is **automatically downloaded** from Hugging Face when the server starts for the first time. See [MODEL_AUTO_DOWNLOAD.md](MODEL_AUTO_DOWNLOAD.md) for details.
-
-### 3. Start the Server
-
-From the `backend` directory:
-
-```bash
-uvicorn api.main:app --reload --host 0.0.0.0 --port 8000
-```
-
-The server will start at: **http://localhost:8000**
-
-### 4. Test the API
-
-In a new terminal:
-
-```bash
-cd backend
-python test_api.py path/to/test_image.jpg
-```
-
-Or test via curl:
-
-```bash
-curl -X POST "http://localhost:8000/predict" -F "file=@test_image.jpg"
-```
+---
 
 ## 📚 API Documentation
 
-Once the server is running, visit:
-
+### Interactive Docs
 - **Swagger UI**: http://localhost:8000/docs
 - **ReDoc**: http://localhost:8000/redoc
 
+---
+
 ## 🔌 API Endpoints
 
-### 1. Health Check
-
+### **Health Check**
 ```
 GET /health
 ```
+Returns server health and model status.
+
+---
+
+### **Plant Disease Detection**
+
+#### `POST /predict`
+Detect plant diseases from images.
+
+**Request:** Form-data with `file` (image)
 
 **Response:**
-
-```json
-{
-  "status": "healthy",
-  "model_loaded": true,
-  "num_classes": 38
-}
-```
-
-### 2. Predict Disease
-
-```
-POST /predict
-Content-Type: multipart/form-data
-```
-
-**Request:**
-
-- `file`: Image file (JPEG, PNG, etc.)
-
-**Response:**
-
 ```json
 {
   "success": true,
-  "predicted_class": "Tomato___Late_blight",
-  "confidence": 0.9823,
-  "all_class_probabilities": {
-    "Tomato___Late_blight": 0.9823,
-    "Tomato___Early_blight": 0.0123,
-    "Potato___Late_blight": 0.0042,
-    ...
-  },
-  "error": null
+  "predicted_class": "Tomato__Late_blight",
+  "confidence": 0.98,
+  "top_3_predictions": [...]
 }
 ```
 
-**Error Response:**
+#### `GET /classes`
+Get all supported disease classes.
 
+---
+
+### **Crop Recommendation**
+
+#### `POST /crop/recommend`
+Get crop recommendations based on soil and climate.
+
+**Request:**
 ```json
 {
-  "success": false,
-  "predicted_class": null,
-  "confidence": null,
-  "all_class_probabilities": null,
-  "error": "Failed to open image: Invalid image format"
+  "N": 90,
+  "P": 42,
+  "K": 43,
+  "temperature": 20.87,
+  "humidity": 82.0,
+  "ph": 6.5,
+  "rainfall": 202.93
 }
-```
-
-### 3. Get All Classes
-
-```
-GET /classes
 ```
 
 **Response:**
-
 ```json
 {
-  "num_classes": 38,
-  "classes": [
-    "Apple___Apple_scab",
-    "Apple___Black_rot",
-    ...
+  "success": true,
+  "recommended_crop": "rice",
+  "confidence": 0.95,
+  "all_probabilities": {...}
+}
+```
+
+#### `GET /crop/health`
+Check crop recommendation service status.
+
+#### `GET /crop/features`
+Get required input features and their descriptions.
+
+#### `GET /crop/crops`
+Get list of all supported crops.
+
+---
+
+### **Weather-Based Crop Recommendation**
+
+#### `POST /weather-crop/recommend`
+Get crop recommendations based on current weather.
+
+**Request (City):**
+```json
+{
+  "city": "Mumbai,IN",
+  "top_n": 5
+}
+```
+
+**Request (Coordinates):**
+```json
+{
+  "latitude": 19.07,
+  "longitude": 72.88,
+  "top_n": 5
+}
+```
+
+**Response:**
+```json
+{
+  "success": true,
+  "weather": {
+    "temperature": 28.5,
+    "humidity": 75,
+    "rainfall_mm": 0
+  },
+  "climate_classification": "tropical",
+  "recommendations": [
+    {
+      "crop": "Rice",
+      "suitability_score": 95,
+      "reason": "Excellent match for hot, humid conditions"
+    }
   ]
 }
 ```
 
-## 🧪 Testing
+#### `GET /weather-crop/health`
+Check weather-crop service status.
 
-### Using the Test Script
+---
 
+### **LLM (Conversational AI)**
+
+#### `POST /llm/generate`
+Generate AI responses for agricultural queries.
+
+**Request (Text):**
 ```bash
-# Test with a specific image
-python test_api.py path/to/image.jpg
-
-# Test health check only (no image needed)
-python test_api.py
+curl -X POST "http://localhost:8000/llm/generate" \
+  -F "text=What crops grow in Nashik?" \
+  -F "max_tokens=256" \
+  -F "temperature=0.7"
 ```
 
-### Using Python Requests
-
-```python
-import requests
-
-# Health check
-response = requests.get('http://localhost:8000/health')
-print(response.json())
-
-# Prediction
-with open('test_image.jpg', 'rb') as f:
-    files = {'file': f}
-    response = requests.post('http://localhost:8000/predict', files=files)
-    result = response.json()
-
-print(f"Predicted: {result['predicted_class']}")
-print(f"Confidence: {result['confidence']:.2%}")
-```
-
-### Using cURL
-
+**Request (Voice):**
 ```bash
-# Health check
-curl http://localhost:8000/health
-
-# Prediction
-curl -X POST "http://localhost:8000/predict" \
-     -F "file=@test_image.jpg"
-
-# Get all classes
-curl http://localhost:8000/classes
+curl -X POST "http://localhost:8000/llm/generate" \
+  -F "audio=@recording.wav" \
+  -F "max_tokens=300"
 ```
 
-## 📱 React Native Integration
-
-Example React Native code to call the API:
-
-```javascript
-async function predictDisease(imageUri) {
-  const formData = new FormData();
-  formData.append("file", {
-    uri: imageUri,
-    type: "image/jpeg",
-    name: "plant_image.jpg",
-  });
-
-  try {
-    const response = await fetch("http://YOUR_SERVER_IP:8000/predict", {
-      method: "POST",
-      body: formData,
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
-
-    const result = await response.json();
-
-    if (result.success) {
-      console.log("Disease:", result.predicted_class);
-      console.log("Confidence:", result.confidence);
-    } else {
-      console.error("Error:", result.error);
-    }
-  } catch (error) {
-    console.error("Request failed:", error);
-  }
+**Response:**
+```json
+{
+  "success": true,
+  "text": "Nashik is famous for grapes, onions, and pomegranates...",
+  "tokens_generated": 45,
+  "finish_reason": "stop",
+  "input_type": "text"
 }
 ```
 
-**Important:** Replace `YOUR_SERVER_IP` with your actual server IP address (use `ipconfig` on Windows or `ifconfig` on Linux/Mac to find it).
+**Features:**
+- Supports text and voice input
+- Conversation context (512 tokens)
+- System prompts
+- Temperature and token control
+
+#### `POST /llm/generate-text`
+JSON-based text-only endpoint.
+
+**Request:**
+```json
+{
+  "text": "What are the benefits of organic farming?",
+  "max_tokens": 512,
+  "temperature": 0.7,
+  "session_id": "user123"
+}
+```
+
+---
+
+### **Speech-to-Text (STT)**
+
+#### `POST /stt/transcribe`
+Transcribe audio to text.
+
+**Request:** Form-data with `audio` file (mp3, wav, m4a, etc.)
+
+**Response:**
+```json
+{
+  "success": true,
+  "transcript": "What crops should I grow in summer?",
+  "language": "en"
+}
+```
+
+**Supported formats:** mp3, wav, m4a, flac, ogg, webm  
+**Max file size:** 25MB
+
+---
+
+### **Text-to-Speech (TTS)**
+
+#### `POST /tts/speak`
+Convert text to speech.
+
+**Request:**
+```json
+{
+  "text": "Welcome to Agri-Tech assistant",
+  "language": "en"
+}
+```
+
+**Response:**
+```json
+{
+  "success": true,
+  "audio_base64": "UklGRiQAAABXQVZFZm10...",
+  "format": "wav",
+  "language": "en"
+}
+```
+
+**Supported languages:** `en` (English), `hi` (Hindi)
+
+---
+
+## 🤖 Model Information
+
+### 1. **Plant Disease Detection**
+- **Model**: EfficientNetB3
+- **Accuracy**: 99.30%
+- **Input**: 224x224 RGB images
+- **Classes**: 15 diseases across 3 crops
+
+### 2. **Crop Recommendation**
+- **Model**: LightGBM Classifier
+- **Features**: N, P, K, temp, humidity, pH, rainfall
+- **Crops**: 22+ crop types
+
+### 3. **LLM (Gemma-3)**
+- **Model**: gemma-3-270m-it (GGUF quantized)
+- **Size**: ~241 MB
+- **Context**: 2048 tokens
+- **Special**: City-crop knowledge for Indian agriculture
+
+### 4. **Speech-to-Text**
+- **Model**: OpenAI Whisper (base)
+- **Language**: Multilingual
+
+### 5. **Text-to-Speech**
+- **Engine**: pyttsx3 (offline)
+- **Voices**: System TTS engines
+
+---
+
+## 🔄 Model Auto-Download
+
+Models are automatically downloaded from Hugging Face on first run:
+
+```
+🔍 Checking for Gemma model...
+📥 Downloading from Hugging Face...
+✓ Model downloaded successfully!
+🚀 Loading model...
+✓ Server ready!
+```
+
+**Repository**: `Jiten1024/gemma-3-agritech-gguf`
+
+No manual downloads required! Models are stored in `ML/Models/` and excluded from Git.
+
+---
+
+## 🏗️ Architecture
+
+### Three-Tier Design
+```
+Router (HTTP) → Service (Logic) → Schema (Validation)
+```
+
+- **Router**: API endpoints and request handling
+- **Service**: Business logic and model inference
+- **Schema**: Data validation with Pydantic
+
+### Startup Flow
+```
+1. FastAPI application starts
+2. Models auto-download (if missing)
+3. Models load into memory
+4. Routes register
+5. Server ready for requests
+```
+
+---
+
+## 🌐 Integration with Frontend
+
+### React Native / Mobile Apps
+- **Base URL**: `http://localhost:8000` (local) or ngrok tunnel
+- **CORS**: Enabled for all origins
+- **Error Handling**: All endpoints return JSON with `success` field
+- **No HTML errors**: Consistent JSON responses
+
+### Ngrok Tunnel
+```bash
+ngrok http 8000
+```
+
+Update frontend to use ngrok URL for remote testing.
+
+---
+
+## 📊 Conversation Context (LLM)
+
+The LLM maintains conversation history with a 512-token sliding window:
+
+```python
+# User sends message with session_id
+{
+  "text": "What is NPK?",
+  "session_id": "user123"
+}
+
+# Next message remembers context
+{
+  "text": "How do I test it?",
+  "session_id": "user123"  # Remembers "NPK"
+}
+```
+
+Context automatically cleared when exceeding 512 tokens.
+
+---
 
 ## 🔧 Configuration
 
-### Model Settings
-
-Edit `backend/api/main.py`:
-
+### OpenWeatherMap API
+Edit `backend/config.py`:
 ```python
-# Change model paths
-MODEL_DIR = os.path.join(os.path.dirname(__file__), "..", "ML", "Models")
-MODEL_PATH = os.path.join(MODEL_DIR, "plant_disease_model.keras")
-CLASS_NAMES_PATH = os.path.join(MODEL_DIR, "class_names.json")
+API_KEY = "your_api_key_here"
 ```
 
-### Server Settings
+Or set environment variable:
+```bash
+export OPENWEATHERMAP_API_KEY="your_key"
+```
+
+**Current key**: Pre-configured and active.
+
+---
+
+## 🧪 Testing
+
+All test files are in `backend/tests/`:
 
 ```bash
-# Change port
-uvicorn api.main:app --port 8080
+# Test disease detection
+python tests/test_api.py path/to/image.jpg
 
-# Enable HTTPS (requires SSL certificates)
-uvicorn api.main:app --ssl-keyfile=key.pem --ssl-certfile=cert.pem
+# Test crop recommendation
+python tests/test_crop_recommendation.py
 
-# Production mode (no auto-reload)
-uvicorn api.main:app --host 0.0.0.0 --port 8000
+# Test LLM
+python tests/test_llm_api.py
+
+# Test STT
+python tests/test_stt.py path/to/audio.wav
+
+# Test TTS
+python tests/test_tts.py
+
+# Test weather-crop
+python tests/test_weather_crop_api.py
 ```
 
-### CORS Settings
+---
 
-For production, update allowed origins in `backend/api/main.py`:
+## 📝 API Response Format
 
-```python
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["https://yourfrontend.com"],  # Specific domain
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+All endpoints follow consistent JSON structure:
+
+**Success:**
+```json
+{
+  "success": true,
+  "data": {...},
+  "message": "Optional message"
+}
 ```
 
-## 📊 Model Information
-
-- **Architecture:** MobileNetV2 (transfer learning)
-- **Input Size:** 224×224 pixels
-- **Preprocessing:** MobileNetV2 standard preprocessing (scales to [-1, 1])
-- **Output:** Softmax probabilities for all disease classes
-- **Trained on:** PlantVillage dataset
-
-## 🐛 Troubleshooting
-
-### Model file not found
-
-```
-ERROR: Model file not found at backend/ML/Models/plant_disease_model.keras
+**Error:**
+```json
+{
+  "success": false,
+  "error": "Error description"
+}
 ```
 
-**Solution:** Ensure the model file exists. If you trained the model in Google Colab, download it to the correct location.
+No HTML error pages - perfect for mobile apps!
 
-### Class names file missing
+---
 
-```
-WARNING: Class names file not found
-```
+## 🚨 Troubleshooting
 
-**Solution:** Run the class names extraction script:
+### Models not downloading?
+- Check internet connection
+- Verify Hugging Face is accessible
+- Check `ML/Models/` permissions
 
-```bash
-python create_class_names.py
-```
+### FFmpeg not found?
+- Install FFmpeg for STT: `choco install ffmpeg` (Windows)
+- Add to PATH and restart terminal
 
-Or create it manually based on your dataset classes.
-
-### Port already in use
-
-```
-ERROR: [Errno 48] Address already in use
-```
-
-**Solution:** Kill the process using port 8000:
-
-```bash
-# Windows
-netstat -ano | findstr :8000
-taskkill /PID <PID> /F
-
-# Linux/Mac
-lsof -ti:8000 | xargs kill -9
-```
-
-Or use a different port:
-
+### Port already in use?
 ```bash
 uvicorn api.main:app --port 8001
 ```
 
-### TensorFlow warnings
-
-TensorFlow may show warnings about CPU optimizations. These are informational and can be ignored. To suppress them:
-
-```python
-import os
-os.environ['TF_CPP_MIN_LOG_LEVEL'] = '2'
-```
-
-## 📈 Performance Tips
-
-1. **Model Loading:** The model is loaded once on server startup and reused across requests (efficient).
-
-2. **Batch Processing:** For processing multiple images, consider implementing a batch endpoint.
-
-3. **Caching:** Consider adding Redis for caching frequently predicted images.
-
-4. **Async Processing:** For long-running tasks, implement background task processing with Celery.
-
-5. **Production Deployment:**
-   - Use Gunicorn with Uvicorn workers for production
-   - Deploy behind Nginx reverse proxy
-   - Enable HTTPS
-   - Add rate limiting
-   - Implement authentication if needed
-
-## 🚢 Production Deployment
-
-### Using Gunicorn + Uvicorn
-
-```bash
-pip install gunicorn
-gunicorn api.main:app -w 4 -k uvicorn.workers.UvicornWorker --bind 0.0.0.0:8000
-```
-
-### Using Docker
-
-```dockerfile
-FROM python:3.10-slim
-
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
-COPY . .
-
-CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
-```
-
-## 📝 License
-
-[Your License Here]
-
-## 👥 Contributors
-
-[Your Name/Team]
+### CORS errors?
+CORS is enabled by default. Check frontend URL configuration.
 
 ---
 
-**Need help?** Check the API documentation at http://localhost:8000/docs
+## 🔒 Security Notes
+
+- **API Keys**: Store in environment variables for production
+- **File Uploads**: Max 25MB for audio, validated formats
+- **Rate Limiting**: Consider adding for production
+- **Authentication**: Not implemented (add JWT if needed)
+
+---
+
+## 📦 Dependencies
+
+Key packages:
+- `fastapi` - Web framework
+- `tensorflow` - Deep learning
+- `lightgbm` - Crop recommendation
+- `llama-cpp-python` - LLM inference
+- `openai-whisper` - Speech recognition
+- `pyttsx3` - Text-to-speech
+- `requests` - HTTP client
+- `pandas` - Data processing
+
+See [requirements.txt](requirements.txt) for complete list.
+
+---
+
+## 🎯 Production Deployment
+
+### Docker (Recommended)
+```dockerfile
+FROM python:3.13-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . .
+CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+```
+
+### Environment Variables
+```bash
+OPENWEATHERMAP_API_KEY=your_key
+MODEL_PATH=ML/Models/
+```
+
+### Reverse Proxy
+Configure nginx or similar for production endpoints.
+
+---
+
+## 📄 License
+
+[Your License Here]
+
+---
+
+## 👥 Contributors
+
+[Your Team Here]
+
+---
+
+## 🆘 Support
+
+For issues or questions:
+- Check [SETUP.md](SETUP.md) for installation help
+- Review API docs at `/docs`
+- Check test files in `tests/` for examples
+
+---
+
+**Built with ❤️ for Indian Agriculture**
